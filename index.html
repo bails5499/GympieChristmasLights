@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gympie Christmas Lights 2026</title>
+<meta name="description" content="Map of the 2026 Gympie Christmas lights displays — tap a light for directions or build a tour in Google Maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#0d1b2a;--panel:#12263a;--panel2:#183149;--ink:#eef3f8;--mute:#9fb3c8;--line:#24425f;--gold:#ffc94a;--pine:#3ccf7e;--berry:#ff4d6d;--ice:#7cc6ff;--plum:#c792ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100vh;height:100dvh}
+#map{background:radial-gradient(ellipse at 60% 40%,#132a40,#0a1622 75%);height:100%}
+.side{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;height:100%;overflow:hidden}
+header{padding:18px 18px 10px}
+h1{font:800 26px/1.05 Fraunces,Georgia,serif;margin:0 0 4px;letter-spacing:-.01em}
+h1 span{color:var(--gold)}
+.sub{color:var(--mute);font-size:13.5px;margin:0}
+.ctrl{padding:6px 18px 10px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+input[type=search]{width:100%;font:16px Figtree,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=search]:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 13px Figtree,sans-serif;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:7px 11px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--panel2);color:var(--ink);border-color:#3b6288}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.count{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.count button{font:600 13px Figtree,system-ui,sans-serif;color:var(--gold);background:none;border:0;cursor:pointer;padding:6px 0}
+ul.list{list-style:none;margin:0;padding:4px 10px 120px;overflow-y:auto;flex:1}
+.list li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 8px;border-radius:10px;cursor:pointer}
+.list li:hover,.list li.on{background:var(--panel2)}
+.list .dot{margin-top:6px;box-shadow:0 0 8px currentColor}
+.addr{font-weight:600}
+.meta{font-size:12.5px;color:var(--mute)}
+.leaflet-container a.go,.go{font:700 13px Figtree,system-ui,sans-serif;background:var(--gold);color:#1a1300;border-radius:8px;padding:8px 10px;text-decoration:none;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center}
+.grp{font:700 12px Figtree,system-ui,sans-serif;color:var(--gold);padding:12px 8px 4px;text-transform:none;letter-spacing:.02em;cursor:default}
+.grp:hover{background:none!important}
+.tour{position:absolute;left:12px;bottom:12px;z-index:900;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:none;gap:10px;align-items:center;box-shadow:0 8px 30px #0008;max-width:calc(100% - 24px)}
+.tour.show{display:flex;flex-wrap:wrap}
+.tour b{color:var(--gold)}
+.tour a{font:700 13px Figtree,system-ui,sans-serif;background:var(--pine);color:#032012;border-radius:8px;padding:9px 12px;text-decoration:none}
+.tour button{font:600 13px Figtree,system-ui,sans-serif;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:8px 10px;cursor:pointer}
+.jump{position:absolute;top:12px;left:56px;right:8px;z-index:900;display:flex;gap:6px;flex-wrap:wrap}.jump button{flex:none}
+.jump button{font:600 12.5px Figtree,system-ui,sans-serif;background:#12263ae6;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer;min-height:34px}
+.mapwrap{position:relative;height:100%}
+.bulb{width:16px;height:16px;border-radius:50%;border:2px solid #0d1b2a;box-shadow:0 0 10px 3px var(--c),0 0 2px 1px var(--c);background:var(--c)}
+.bulb.sel{transform:scale(1.5);box-shadow:0 0 16px 6px var(--c)}
+.leaflet-container{font:14px Figtree,sans-serif;background:transparent}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.leaflet-popup-content{margin:12px 14px}
+.pop h3{font:800 18px/1.1 Fraunces,serif;margin:0 0 2px}
+.pop .meta{margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
+.tag{font-size:12px;border-radius:6px;padding:2px 7px;background:var(--panel2);border:1px solid var(--line)}
+.pop .row{display:flex;gap:6px;flex-wrap:wrap}
+.pop .ghost{font:600 13px Figtree,system-ui,sans-serif;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mute)}
+.leaflet-bar a{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.leaflet-control-attribution{background:#0d1b2acc!important;color:var(--mute)!important;font-size:10.5px}
+.leaflet-control-attribution a{color:var(--ice)!important}
+.lbl{color:#cfe0f0;font:700 11px Figtree,system-ui,sans-serif;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap;opacity:.75}
+.note{font-size:12px;color:var(--mute);padding:0 18px 10px}
+.sheetbar{display:none}
+@media(max-width:820px){
+ .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .side{border-left:0;border-top:1px solid var(--line);height:auto;max-height:46vh;max-height:46dvh;transition:max-height .25s}
+ .side.big{max-height:82vh;max-height:82dvh}
+ .sheetbar{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;border:0;padding:0;cursor:pointer}
+ header{padding:6px 14px 4px}h1{font-size:21px}.sub{display:none}
+ .ctrl{padding:4px 14px 8px}.note{display:none}
+ ul.list{padding-bottom:20px}
+ .jump{left:52px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .side{overflow-y:auto;max-height:40vh;max-height:40dvh}ul.list{overflow:visible;flex:none}
+}
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+header{position:relative}
+.helpbtn{float:right;margin:2px 0 6px 10px;font:700 13px Figtree,system-ui,sans-serif;background:var(--panel2);color:var(--gold);border:1px solid #3b6288;border-radius:999px;padding:7px 13px;min-height:34px;cursor:pointer}
+.helpbtn:hover{background:#1e3b57}
+dialog.help{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 20px 60px #000a}
+dialog.help::backdrop{background:#050c14cc}
+.help .hd{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 6px}
+.help h2{font:800 23px/1.1 Fraunces,Georgia,serif;margin:0}
+.help h2 span{color:var(--gold)}
+.help .x{font:600 22px/1 Figtree,sans-serif;background:none;border:0;color:var(--mute);cursor:pointer;width:38px;height:38px;border-radius:50%}
+.help .x:hover{background:var(--panel2);color:var(--ink)}
+.help .bd{padding:4px 20px 8px;overflow-y:auto;max-height:calc(100dvh - 150px)}
+.help ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.help li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.help li:last-child{border-bottom:0}
+.help li::before{content:counter(s);font:800 15px/30px Fraunces,serif;text-align:center;width:30px;height:30px;border-radius:50%;background:var(--panel2);color:var(--gold);border:1px solid #3b6288}
+.help h3{font:700 15px Figtree,sans-serif;margin:4px 0 3px}
+.help p{margin:0;color:var(--mute);font-size:14px}
+.help p b{color:var(--ink)}
+.help .demo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.help .demo .bulb{--c:var(--gold);display:inline-block}
+.help .fake{pointer-events:none}
+.help .demo .tour{position:static;display:flex;box-shadow:none;padding:7px 9px;font-size:13px}
+.help .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 12px;margin-top:8px;font-size:13px;color:var(--mute)}
+.help .legend span{display:flex;align-items:center;gap:7px}
+.help .ft{padding:12px 20px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.help .ft small{color:var(--mute);font-size:12px}
+.help .ok{flex:none;white-space:nowrap;font:700 14px Figtree,sans-serif;background:var(--gold);color:#1a1300;border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="mapwrap">
+  <div id="map" aria-label="Map of Christmas light displays"></div>
+  <div class="jump" id="jump"></div>
+  <div class="tour" id="tour"></div>
+ </div>
+ <aside class="side" id="side">
+  <button class="sheetbar" id="sheetbar" aria-label="Expand list"></button>
+  <header>
+   <button class="helpbtn" id="helpbtn" type="button" aria-haspopup="dialog">How to</button>
+   <h1>Gympie <span>Christmas Lights</span> 2026</h1>
+   <p class="sub">Tap a light for directions. Add stops to a tour and open it in Google Maps.</p>
+  </header>
+  <div class="ctrl">
+   <input type="search" id="q" placeholder="Search a street or suburb" aria-label="Search displays">
+   <div class="chips" id="cats"></div>
+   <div class="chips" id="views"></div>
+   <div class="count"><span id="n"></span><button id="reset" type="button">Clear filters</button></div>
+  </div>
+  <ul class="list" id="list"></ul>
+  <p class="note">Pins sit on the street; directions go to the exact address. List from the 2026 Gympie Christmas Lights Displays flyer.</p>
+ </aside>
+</div>
+<dialog class="help" id="help" aria-labelledby="helpTitle">
+ <div class="hd"><h2 id="helpTitle">How to use the <span>lights map</span></h2><button class="x" type="button" data-close aria-label="Close">&times;</button></div>
+ <div class="bd">
+  <ol>
+   <li><div><h3>Find a display</h3>
+    <p>Every glowing dot on the map is a house with lights. Tap one to see its address, category and how to view it. You can also tap any address in the list.</p>
+    <div class="demo fake"><span class="bulb"></span><span class="bulb" style="--c:var(--pine)"></span><span class="bulb" style="--c:var(--berry)"></span></div></div></li>
+   <li><div><h3>Get directions</h3>
+    <p>Press <b>Go</b> in the list or <b>Directions</b> in the popup. Google Maps opens with directions to that house.</p>
+    <div class="demo fake"><span class="go">Go</span><span class="go">Directions</span></div></div></li>
+   <li><div><h3>Build a tour</h3>
+    <p>Tap a light, then press <b>Add to tour</b>. Do this for each house you want to see, in the order you want to drive, up to 10 stops. Press <b>Remove from tour</b> to take a stop out.</p>
+    <div class="demo fake"><span class="pop"><span class="ghost" style="display:inline-block">Add to tour</span></span></div></div></li>
+   <li><div><h3>Drive your tour</h3>
+    <p>A bar at the bottom of the map counts your stops. Press <b>Open tour in Google Maps</b> to get one route through every stop, starting from where you are. Press <b>Clear</b> to start again.</p>
+    <div class="demo fake"><div class="tour"><span><b>4</b> stops in tour</span><a>Open tour in Google Maps</a></div></div></div></li>
+   <li><div><h3>Narrow it down</h3>
+    <p>Search a street or suburb, or tap the chips to filter by category. <b>Walk Through</b> displays let you walk in. <b>Street View</b> displays are best seen from the car. The buttons at the top of the map jump to each area.</p>
+    <div class="legend">
+     <span><i class="dot" style="background:var(--gold)"></i>Best Dressed</span>
+     <span><i class="dot" style="background:var(--pine)"></i>First Timer</span>
+     <span><i class="dot" style="background:var(--berry)"></i>Neighbourhood</span>
+     <span><i class="dot" style="background:var(--plum)"></i>Business Spirit</span>
+     <span><i class="dot" style="background:var(--ice)"></i>Map only</span>
+    </div></div></li>
+  </ol>
+ </div>
+ <div class="ft"><small>Please respect residents: keep noise down and stay off private property unless it's a walk through.</small><button class="ok" type="button" data-close>Got it</button></div>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+{
+// area, address (as listed), address for directions, suburb, categories, viewing, lat, lon
+const RAW=[
+["Gympie","16 O'Connell St","16 O'Connell St, Gympie QLD 4570",["Business Spirit Award"],"Walk Through",-26.18717,152.66017],
+["Gympie","17 Popes Rd","17 Popes Rd, Gympie QLD 4570",["Best Dressed"],"Street View",-26.18164,152.66151],
+["Gympie","92 Myall St","92 Myall St, Gympie QLD 4570",["First Timer"],"Street View",-26.18027,152.65825],
+["Gympie","96 Myall St","96 Myall St, Gympie QLD 4570",["Best Dressed"],"Walk Through",-26.18465,152.66063],
+["Gympie","10 Adams St","10 Adams St, Gympie QLD 4570",["Best Dressed"],"Walk Through",-26.17827,152.65112],
+["Gympie","133 Corella Rd","133 Corella Rd, Gympie QLD 4570",["Best Dressed"],"Walk Through",-26.17221,152.6514],
+["Gympie","7 Ironwood Close","7 Ironwood Close, Gympie QLD 4570",["First Timer"],"Street View",-26.16628,152.65169],
+["Gympie","20 Ashgrove Way","20 Ashgrove Way, Gympie QLD 4570",["Best Dressed"],"Street View",-26.1633,152.65419],
+["Gympie","1-2 Meridian Tc","1 Meridian Terrace, Gympie QLD 4570",["First Timer"],"Street View",-26.16915,152.66891],
+["Gympie","3 Cooinda St","3 Cooinda St, Gympie QLD 4570",["Best Dressed"],"Walk Through",-26.17218,152.66431],
+["Gympie","1 Heights Dr","1 Heights Dr, Gympie QLD 4570",["First Timer"],"Street View",-26.17044,152.66969],
+["Gympie","73 Old Maryborough Rd","73 Old Maryborough Rd, Gympie QLD 4570",["Map only"],"Street View",-26.1738,152.6705],
+["Gympie","5 Barton Rd","5 Barton Rd, Victory Heights QLD 4570",["Map only"],"Walk Through",-26.17594,152.68321],
+["Gympie","5-7 Barton Rd","5-7 Barton Rd, Victory Heights QLD 4570",["Neighbourhood"],"Street View",-26.17594,152.68321],
+["Gympie","10 Barton Rd","10 Barton Rd, Victory Heights QLD 4570",["Best Dressed"],"Walk Through",-26.17594,152.68321],
+["Gympie","16 Barton Rd","16 Barton Rd, Victory Heights QLD 4570",["First Timer"],"Street View",-26.17594,152.68321],
+["Gympie","28 Olive Tree Chase","28 Olive Tree Chase, Victory Heights QLD 4570",["First Timer"],"Walk Through",-26.17734,152.68089],
+["Gympie","29 Sproule Rd","29 Sproule Rd, Gympie QLD 4570",["Map only"],"Walk Through",-26.17782,152.6779],
+["Gympie","19 Pandanus St","19 Pandanus St, Gympie QLD 4570",["First Timer"],"Street View",-26.17978,152.67927],
+["Gympie","2 Isabel Court","2 Isabel Court, Gympie QLD 4570",["First Timer"],"Street View",-26.18397,152.68488],
+["Gympie","43 Tozer St","43 Tozer St, Gympie QLD 4570",["First Timer"],"Walk Through",-26.1871,152.67208],
+["Gympie","12 Glanmire St","12 Glanmire St, Gympie QLD 4570",["Business Spirit Award"],"Walk Through",-26.18751,152.67258],
+["Gympie","21 Columbia St","21 Columbia St, Gympie QLD 4570",["Map only"],"Street View",-26.18789,152.67375],
+["Gympie","15 Columbia St","15 Columbia St, Gympie QLD 4570",["Best Dressed"],"Street View",-26.18789,152.67375],
+["Gympie","179 Rifle Range Rd","179 Rifle Range Rd, Gympie QLD 4570",["Map only"],"Street View",-26.18613,152.68259],
+["Gympie","50 Hilton Rd","50 Hilton Rd, Gympie QLD 4570",["First Timer"],"Street View",-26.19605,152.66878],
+["Southside / Jones Hill","47 Hilltop Ave","47 Hilltop Ave, Southside QLD 4570",["Map only"],"Street View",-26.19578,152.636],
+["Southside / Jones Hill","11, 13, 14 Furness Rd","11 Furness Rd, Southside QLD 4570",["Neighbourhood"],"Street View",-26.20133,152.63736],
+["Southside / Jones Hill","51 McPhail St","51 McPhail St, Southside QLD 4570",["Best Dressed"],"Street View",-26.20179,152.64194],
+["Southside / Jones Hill","23 Power Rd","23 Power Rd, Southside QLD 4570",["First Timer"],"Street View",-26.20423,152.66067],
+["Southside / Jones Hill","12 Haven St","12 Haven St, Southside QLD 4570",["Map only"],"Street View",-26.21014,152.65351],
+["Southside / Jones Hill","47 Johns Rd","47 Johns Rd, Southside QLD 4570",["First Timer"],"Street View",-26.20898,152.65738],
+["Southside / Jones Hill","9 Sorensen Rd","9 Sorensen Rd, Southside QLD 4570",["First Timer"],"Walk Through",-26.22771,152.64712],
+["Southside / Jones Hill","32 Serenity Dr","32 Serenity Dr, Southside QLD 4570",["First Timer"],"Street View",-26.21989,152.65748],
+["Southside / Jones Hill","33 Serenity Dr","33 Serenity Dr, Southside QLD 4570",["First Timer","Best Dressed"],"Street View",-26.21989,152.65748],
+["Southside / Jones Hill","35 Serenity Dr","35 Serenity Dr, Southside QLD 4570",["Neighbourhood"],"Street View",-26.21989,152.65748],
+["Southside / Jones Hill","148 Groundwater Rd","148 Groundwater Rd, Southside QLD 4570",["First Timer","Best Dressed"],"Street View",-26.22224,152.66277],
+["Southside / Jones Hill","9 Scarlet Moon Crt","9 Scarlet Moon Court, Southside QLD 4570",["First Timer"],"Walk Through",-26.22216,152.64792],
+["Southside / Jones Hill","9 Scenic Dr","9 Scenic Dr, Southside QLD 4570",["Best Dressed"],"Walk Through",-26.22357,152.64599],
+["Southside / Jones Hill","16 Scenic Dr","16 Scenic Dr, Southside QLD 4570",["Best Dressed"],"Walk Through",-26.22357,152.64599],
+["Southside / Jones Hill","Pinnacle Crt","Pinnacle Court, Jones Hill QLD 4570",["Map only"],"Street View",-26.23065,152.66489],
+["Southside / Jones Hill","4 Majestic Pl","4 Majestic Place, Jones Hill QLD 4570",["Best Dressed"],"Walk Through",-26.2302,152.66007],
+["Southside / Jones Hill","81 Judicial Cct","81 Judicial Circuit, Jones Hill QLD 4570",["Best Dressed"],"Walk Through",-26.22971,152.65875],
+["Southside / Jones Hill","3 Imperial Rise","3 Imperial Rise, Jones Hill QLD 4570",["Map only"],"Street View",-26.23313,152.65872],
+["Southside / Jones Hill","21 Ministerial Crt","21 Ministerial Court, Jones Hill QLD 4570",["First Timer"],"Walk Through",-26.2312,152.66298],
+["Kandanga","5 Stephens St","5 Stephens St, Kandanga QLD 4570",["First Timer"],"Street View",-26.38863,152.67812],
+["Kandanga","79 Greenoak Rd","79 Greenoak Rd, Kandanga QLD 4570",["Map only"],"Walk Through",-26.38137,152.67537],
+["Curra","4 Kinross Court","4 Kinross Court, Curra QLD 4570",["Best Dressed"],"Walk Through",-26.06217,152.56108],
+["Cooloola Cove","124 Golden Hind Ave","124 Golden Hind Ave, Cooloola Cove QLD 4580",["Map only"],"Walk Through",-25.97367,152.98577]
+];
+const CAT={"Best Dressed":"#ffc94a","First Timer":"#3ccf7e","Neighbourhood":"#ff4d6d","Business Spirit Award":"#c792ff","Map only":"#7cc6ff"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dir=a=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(a);
+// spread pins that share a street point so each can be tapped
+const seen={};
+const D=RAW.map((r,i)=>{const k=r[5]+","+r[6];const n=seen[k]=(seen[k]||0)+1;const ang=n*2.1,rad=n>1?0.00025*Math.sqrt(n):0;
+ return {id:i,area:r[0],name:r[1],full:r[2],cats:r[3],view:r[4],lat:r[5]+Math.sin(ang)*rad,lon:r[6]+Math.cos(ang)*rad*1.1,sub:r[2].split(", ")[1].replace(/ QLD.*/,"")}});
+
+// roads & river around Gympie, from OpenStreetMap (main roads only)
+const ROADS="2:664,8,-9,11,-34,24,-6,7|2:534,147,-19,38|2:490,213,-13,9|2:802,252,-6,-4,-20,-5|2:734,197,2,13,14,19|2:745,105,13,-12,10,-16|2:731,185,-20,-5,-24,-1,-8,-2|3:607,114,25,-9,18,1|3:512,440,-11,-21,0,-5|3:581,78,9,11|2:577,74,2,5|3:664,18,-1,17|3:712,116,-3,1|3:713,143,12,16|2:731,27,-1,-43|3:778,-20,-8,-3,-18,1|2:687,90,14,-4,15,-11|2:687,90,-10,5|3:663,35,4,22|3:629,97,25,0|3:694,266,-22,-37,-19,-7|3:653,222,-10,-9,-4,-14,-7,-12,0,-6|2:731,27,-2,15,6,11|2:540,194,44,-77|3:773,191,20,-25,12,-4,14,-9|3:792,32,-18,-3|3:695,-5,6,-7,28,-7|2:711,-86,-26,-13,-10,1,-24,29,-76,48,-39,33,-39,7|2:615,50,-9,7|3:604,59,-1,3|2:651,24,13,-14|2:725,-23,-5,-9,-2,-13|3:610,64,-1,5|2:605,62,-3,1|2:602,64,4,-1|3:432,-64,11,15,2,10,-6,23,4,7,6,5|2:720,-51,-1,-3|3:656,93,-33,-3|3:1000,-151,-10,2,-10,7,-14,15,-26,6|3:948,-206,-9,-12,-25,-20|2:907,-243,-14,6,-12,9,-6,9,-7,17|3:651,127,3,25|2:825,306,6,24,24,24,9,12|2:564,92,6,13,9,8|2:718,-58,1,2|2:713,-72,4,13|3:671,284,-4,11,3,29,-6,17,-10,10,-43,26|2:822,-56,-1,10|2:633,-560,19,58,3,29,15,31,7,26,18,38,3,15|2:897,-238,10,-2,7,2|2:846,-124,-17,20,-3,10|2:816,-62,-17,20|3:571,103,19,-13|2:716,75,19,-21|3:410,-340,19,22,29,20,21,32,40,12,26,22|2:871,386,12,46,-2,20,5,30,15,25,-9,32,2,12|3:940,-121,-4,1|3:822,-56,17,3,13,-7,14,-13,28,-15,5,-5,3,-12,4,-5|2:799,-42,-7,9|2:779,-16,-15,23,0,6|2:705,-46,-14,11|2:734,-63,-7,5|3:432,-64,13,-12,14,-29,41,-4,28,-19,16,-6|3:685,-99,6,-21|3:948,-206,-19,4,-13,16,-13,5|3:965,-200,-17,-6|2:401,365,31,15,15,1,12,4,21,19,21,10|3:391,-103,-8,-16,-5,-35,5,-35,-14,-27,-6,-39,-6,-16,-22,-23,-21,-37,-10,-12,-67,-53,-37,-14,-18,-14,-5,-8,-15,-52,-20,-19,-7,-32,-33,-24,-15,-21,-35,-18|2:385,392,-25,30,-37,56,-27,21,-66,21,-45,28,-34,17,-67,24,-51,11|3:752,-22,-2,1|3:729,-19,21,-2|3:629,97,0,-7|2:606,63,15,-19,17,-9,13,-11|2:546,118,9,-16,9,-10|2:539,196,-9,18|2:529,216,0,21|2:528,240,-8,16,-6,22,-5,41|3:529,215,-25,-11|2:661,14,3,0|2:873,-213,10,-15,14,-10|2:867,-201,4,4|2:774,29,4,22,-6,17|2:814,122,14,6,28,5|3:675,120,-18,-20|2:736,53,22,-29,6,-11|2:712,116,16,27|2:721,-50,5,-7|2:718,-49,1,2|2:705,-46,13,-3|2:719,-56,-6,4,-1,2|2:726,-57,-5,0|3:607,69,1,6|3:608,83,4,-19|3:628,90,1,7|3:628,90,27,4|3:610,84,13,6|3:606,99,12,-5,5,-4|3:656,93,9,-25|2:553,72,7,3|3:391,4,1,9|2:260,-22,6,2|2:266,-20,74,25|3:690,-122,-37,-28,-24,-10,-16,2,-26,29,-22,8,-13,-2,-8,-11|3:323,-316,5,-10,6,-4,53,-4,26,-8,6,-15,6,-38,3,-5,12,-9,23,-11,53,-53,4,-18,15,-25,-2,-18,5,-8,56,-9,22,5,21,0|9:858,-598,28,14,68,19,57,23,31,49,-13,6,-7,19,-18,15,-74,22,-21,14,0,12,13,23,23,15,1,7,-20,18,-17,26,-43,33,-47,11,-29,14,-9,32,2,33,13,25,-2,15,-35,29,-15,28,-25,31,-20,15,-25,6,-13,30,-32,32,-58,40,-27,27,-65,35,-38,26,-27,11,-24,-3,-13,-20,-32,-26,-75,-10,-37,3,-21,-20,-11,-1,-29,12,-25,-11,-14,1,-47,20,-22,-2,-10,13,-7,21,6,27,67,45,2,12,-7,14,-14,11,-14,1,-8,21,-31,29,-35,6|2:915,-238,-2,-3,2,-3|2:866,-197,5,0|2:730,-191,3,19,-1,11,-12,53|2:698,-361,2,25,-1,34|3:579,113,19,-11|3:512,440,-33,52,-2,8,0,17,-8,9|1:928,298,6,-12|1:932,286,-5,11|1:943,245,-18,44|1:894,356,38,-22,7,-8,11,-32|3:392,13,15,1|2:764,13,8,12|3:612,124,9,18|2:584,117,19,-11|2:872,-199,1,-14|3:690,10,-1,7|2:691,-35,-3,4|2:681,-4,5,-22,5,-9|2:955,-281,-24,24|2:931,-256,24,-25|2:508,198,-5,6,-13,9|2:515,185,-7,13|2:509,199,7,-14|2:490,213,13,-8,6,-6|2:735,171,-4,14|2:733,190,1,7|3:748,227,-2,6|2:753,233,-3,-4|2:770,243,-8,-1,-9,-9|2:909,-242,13,-6|2:931,-257,-8,7|2:871,-197,0,7|2:563,92,-9,10,-9,16|2:535,147,11,-29|2:602,63,-13,8,-26,21|2:584,76,18,-12|2:664,9,16,-12|2:679,-4,-10,8|2:747,-78,-6,10|2:949,-274,6,-5,3,0|2:531,158,4,-11|2:564,92,18,-15|2:854,-181,9,-12|2:863,-193,-9,12|2:897,-238,12,-4|2:560,75,4,1,10,-4,7,6|3:591,89,-5,-7|2:582,77,-8,-6,-10,5,-4,-1|2:586,82,-2,-6|3:591,90,9,9|3:603,87,-9,1|2:922,-248,2,-2|2:924,-250,7,-6|2:921,-249,-14,6|2:499,26,-14,-17|2:499,26,35,29|2:466,4,18,5|2:778,-20,1,4|2:806,-136,6,2|2:677,95,-19,1|1:950,294,0,-13,-5,-13,-1,-18|1:925,289,-11,31,-20,34|2:921,288,-12,-2,-33,3,-18,-12,-43,-16|2:768,77,4,-9|3:845,96,2,-13,8,-11,-6,-9|2:446,259,-3,4|2:477,222,-31,37|2:433,277,-21,44|1:949,132,15,-68|1:963,63,-15,69|2:445,-1,5,-2|2:407,3,38,-4|2:407,3,-24,1|2:391,4,8,0|2:654,152,-32,1|3:603,106,22,-8|3:611,377,-14,7,-17,1,-12,4,-11,9,-6,23,-6,8,-6,4,-19,2,-8,5|1:934,286,10,-36,5,-35|1:947,216,-4,29,-11,41|1:947,203,0,13|1:949,215,1,-11|1:950,204,-2,-47|1:948,157,1,-25|1:947,157,0,46|1:948,132,-1,25|3:609,379,15,44,-6,21,-12,4,-8,17,-8,9,9,41|2:813,-137,-20,4,-16,7,-11,11,-9,18|2:844,-168,-18,24|3:632,180,0,-8,-8,-6,-2,-13|2:757,-97,-6,12|2:411,325,-10,40,-16,27|2:906,206,12,2,50,1,32,8,11,5,27,26,15,8|2:712,116,28,-8|2:821,-46,48,7,37,10,20,9,21,5,21,9,8,0|2:816,-62,6,6|2:816,267,0,-5|2:814,261,2,6|3:705,122,2,-4|3:702,123,3,4|3:730,163,-5,-4|3:705,122,-7,3|3:725,159,5,4|3:698,125,7,-3|3:730,163,5,8|2:753,233,8,9,9,1|1:927,297,-11,24,-23,35,-108,111,-16,26,-10,27|1:761,520,9,-27,16,-25,86,-87,22,-25,23,-34,11,-24|3:665,68,2,-11|2:688,-31,-8,26|2:854,-181,-10,13|2:535,57,18,15|2:720,-49,-2,4|2:871,-190,1,-3|2:872,-193,0,-6|3:876,-181,-2,0|3:872,-180,4,-1|2:509,206,-2,-4|2:518,181,13,-23|2:712,-49,-3,2|2:709,-47,6,-3|2:865,369,4,9|2:869,378,2,8|2:751,-85,-4,7|2:720,-108,-9,22,2,14|2:705,-281,6,29,0,18|2:340,5,43,-1|2:238,-29,22,7|2:921,288,42,11|2:942,292,-21,-4|2:963,299,-21,-7|2:880,159,9,33,9,9,8,5|2:816,267,5,28|2:450,-3,16,7|2:821,295,4,11|3:693,263,-2,3|2:615,50,-10,12|3:609,69,-1,6|3:609,118,3,6|3:589,122,18,-8|3:603,106,4,8|2:589,122,8,8|3:653,99,-3,7|3:781,-19,-3,-1|2:792,-33,-11,14|3:607,114,2,4|3:602,100,4,-1|3:726,249,-15,21,-4,0,-13,-4|3:694,266,-14,6,-9,12|2:622,153,-5,-2,-15,-15|3:622,153,-1,-11|2:584,117,5,5|2:679,177,-12,-18,-13,-7|3:746,233,-20,16|2:776,243,-4,0|2:814,261,-12,-9|3:776,243,-17,-21,-3,-12,17,-19|2:731,185,2,5|3:623,90,5,0|3:625,98,4,-1|2:728,143,6,11,3,14|2:740,108,3,-2|2:782,74,8,21,7,14,8,8,9,5|2:856,133,12,8,12,18|3:820,149,13,-21|3:705,127,8,16|3:694,128,-11,0,-5,-3|2:772,25,2,4|3:847,57,-22,-10|3:849,63,-2,-7|3:833,128,5,-14,1,-9,6,-9|2:772,68,10,6|2:871,-190,1,8|3:903,-181,-27,0|3:914,-238,-5,-4|2:868,-202,-5,9|2:872,-199,-4,-3|2:826,-144,-13,7|2:741,-68,-7,5|3:678,125,-3,-5|3:650,106,0,7|2:863,-193,10,-20|3:586,82,-4,-5|2:597,130,4,4|2:781,-19,-2,3|2:826,-94,-2,23,-8,9|3:906,-110,30,-10|2:495,22,4,4|2:485,10,10,12|2:485,9,-19,-5|2:383,4,8,0|2:399,4,8,-1|2:699,-302,6,21|2:711,-234,4,12,13,17,2,14|3:544,-134,-7,-24,11,-27,-8,-20,6,-34|3:391,-103,26,22,15,17|2:545,118,-11,29|2:443,263,-10,14|2:499,344,-4,10,-1,9,12,16,2,6,-7,29|2:505,330,-6,14|2:509,319,-4,11|2:528,240,1,-3|2:579,113,5,4|3:819,153,1,-4|3:698,125,-4,3|3:650,113,1,14|3:825,47,-33,-15|2:872,-181,0,17,-2,9,-24,31";
+
+const map=L.map("map",{zoomControl:true,attributionControl:true,minZoom:9,maxZoom:18,zoomSnap:.25});
+map.attributionControl.setPrefix(false).addAttribution('Streets &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+const style={1:{color:"#e0b25a",weight:3.2,opacity:.55},2:{color:"#5f86ad",weight:2.4,opacity:.6},3:{color:"#3f6385",weight:1.6,opacity:.6},9:{color:"#2f7fbf",weight:5,opacity:.45}};
+for(const s of ROADS.split("|")){const [c,e]=s.split(":");const v=e.split(",").map(Number);let x=v[0],y=v[1];const pts=[[-26.2+y/1e4,152.6+x/1e4]];
+ for(let i=2;i<v.length;i+=2){x+=v[i];y+=v[i+1];pts.push([-26.2+y/1e4,152.6+x/1e4])}
+ L.polyline(pts,Object.assign({interactive:false,lineCap:"round",lineJoin:"round"},style[c]||style[3])).addTo(map);}
+const lbl=(t,ll)=>L.marker(ll,{interactive:false,icon:L.divIcon({className:"lbl",html:esc(t),iconSize:null})}).addTo(map);
+lbl("Mary River",[-26.163,152.648]);lbl("Gympie CBD",[-26.1885,152.6645]);lbl("Southside",[-26.212,152.633]);lbl("Jones Hill",[-26.236,152.668]);lbl("Victory Heights",[-26.171,152.69]);lbl("Bruce Hwy",[-26.172,152.6955]);
+lbl("Kandanga",[-26.392,152.681]);lbl("Curra",[-26.066,152.564]);lbl("Cooloola Cove",[-25.978,152.99]);
+
+const AREAS={"All":[[-26.24,152.63],[-26.16,152.69]],"Gympie":[[-26.199,152.648],[-26.161,152.688]],"Southside / Jones Hill":[[-26.236,152.633],[-26.193,152.668]],"Kandanga":[[-26.392,152.67],[-26.378,152.684]],"Curra":[[-26.067,152.555],[-26.057,152.567]],"Cooloola Cove":[[-25.98,152.978],[-25.968,152.993]]};
+const jump=document.getElementById("jump");
+jump.innerHTML=Object.keys(AREAS).map(a=>`<button type="button" data-a="${esc(a)}">${a=="All"?"Gympie area":esc(a.replace(" / Jones Hill"," & Jones Hill"))}</button>`).join("");
+jump.addEventListener("click",e=>{const b=e.target.closest("button");if(b)map.flyToBounds(AREAS[b.dataset.a],{padding:[30,30],duration:.8})});
+map.fitBounds(AREAS.All,{padding:[20,20]});
+
+const col=d=>CAT[d.cats[1]&&d.cats.includes("Best Dressed")?"Best Dressed":d.cats[0]];
+const mk={};const tour=new Set();
+const pop=d=>`<div class="pop"><h3>${esc(d.name)}</h3><div class="meta">${esc(d.sub)} · ${esc(d.view)}</div>
+<div class="tags">${d.cats.map(c=>`<span class="tag" style="border-color:${CAT[c]}">${esc(c)}</span>`).join("")}</div>
+<div class="row"><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Directions</a><button class="ghost" type="button" data-t="${d.id}">${tour.has(d.id)?"Remove from tour":"Add to tour"}</button></div></div>`;
+for(const d of D){const m=L.marker([d.lat,d.lon],{title:d.name,icon:L.divIcon({className:"",html:`<div class="bulb" style="--c:${col(d)}"></div>`,iconSize:[16,16],iconAnchor:[8,8],popupAnchor:[0,-8]})});
+ m.bindPopup(()=>pop(d),{maxWidth:260});m.on("popupopen",()=>sel(d.id,false));m.addTo(map);mk[d.id]=m;}
+
+// filters
+const cats=Object.keys(CAT);let fc=new Set(),fv="",q="";
+const catsEl=document.getElementById("cats"),viewsEl=document.getElementById("views");
+catsEl.innerHTML=cats.map(c=>`<button class="chip" type="button" aria-pressed="false" data-c="${esc(c)}"><span class="dot" style="background:${CAT[c]}"></span>${esc(c=="Business Spirit Award"?"Business Spirit":c)}</button>`).join("");
+viewsEl.innerHTML=["Walk Through","Street View"].map(v=>`<button class="chip" type="button" aria-pressed="false" data-v="${v}">${v}</button>`).join("");
+catsEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.c;fc.has(c)?fc.delete(c):fc.add(c);b.setAttribute("aria-pressed",fc.has(c));render()});
+viewsEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fv=fv==b.dataset.v?"":b.dataset.v;for(const x of viewsEl.children)x.setAttribute("aria-pressed",x.dataset.v==fv);render()});
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
+document.getElementById("reset").addEventListener("click",()=>{fc.clear();fv="";q="";document.getElementById("q").value="";for(const x of [...catsEl.children,...viewsEl.children])x.setAttribute("aria-pressed","false");render()});
+const ok=d=>(!fc.size||d.cats.some(c=>fc.has(c)))&&(!fv||d.view==fv)&&(!q||(d.name+" "+d.sub+" "+d.area).toLowerCase().includes(q));
+const listEl=document.getElementById("list");let cur=null;
+function render(){const vis=D.filter(ok);let html="",last="";
+ for(const d of vis){if(d.area!=last){html+=`<li class="grp" aria-hidden="true">${esc(d.area)}</li>`;last=d.area}
+  html+=`<li data-id="${d.id}" class="${cur===d.id?"on":""}"><span class="dot" style="background:${col(d)};color:${col(d)}"></span><div><div class="addr">${esc(d.name)}</div><div class="meta">${esc(d.sub)} · ${esc(d.cats.join(", "))} · ${esc(d.view)}</div></div><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Go</a></li>`}
+ listEl.innerHTML=html||`<li class="grp">No displays match those filters.</li>`;
+ for(const d of D){const on=vis.includes(d);const m=mk[d.id];if(on&&!map.hasLayer(m))m.addTo(map);if(!on&&map.hasLayer(m))map.removeLayer(m)}
+ document.getElementById("n").textContent=`${vis.length} of ${D.length} displays`;}
+function sel(id,fly){cur=id;for(const li of listEl.querySelectorAll("li[data-id]"))li.classList.toggle("on",+li.dataset.id===id);
+ for(const k in mk){const el=mk[k].getElement();if(el)el.firstChild.classList.toggle("sel",+k===id)}
+ if(fly){const d=D[id];map.flyTo([d.lat,d.lon],Math.max(map.getZoom(),16),{duration:.7});setTimeout(()=>mk[id].openPopup(),750)}
+ const li=listEl.querySelector(`li[data-id="${id}"]`);if(li&&!fly)li.scrollIntoView({block:"nearest"});}
+listEl.addEventListener("click",e=>{if(e.target.closest("a"))return;const li=e.target.closest("li[data-id]");if(li){sel(+li.dataset.id,true);side.classList.remove("big")}});
+
+// tour (Google Maps allows up to 9 waypoints + destination)
+const tourEl=document.getElementById("tour");
+function drawTour(){if(!tour.size){tourEl.classList.remove("show");return}
+ const s=[...tour].map(i=>D[i]);const dest=s[s.length-1],way=s.slice(0,-1).map(d=>d.full).join("|");
+ const url="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(dest.full)+(way?"&waypoints="+encodeURIComponent(way):"");
+ tourEl.innerHTML=`<span><b>${s.length}</b> stop${s.length>1?"s":""} in tour${s.length>=10?" (max 10)":""}</span><a href="${url}" target="_blank" rel="noopener">Open tour in Google Maps</a><button type="button" id="clr">Clear</button>`;
+ tourEl.classList.add("show");document.getElementById("clr").onclick=()=>{tour.clear();drawTour();map.closePopup()};}
+map.on("popupopen",e=>{const b=e.popup.getElement().querySelector("[data-t]");if(!b)return;b.onclick=()=>{const id=+b.dataset.t;
+ if(tour.has(id))tour.delete(id);else if(tour.size<10)tour.add(id);b.textContent=tour.has(id)?"Remove from tour":(tour.size>=10?"Tour full (10)":"Add to tour");drawTour()}});
+map.on("popupclose",()=>{cur=null;for(const k in mk){const el=mk[k].getElement();if(el)el.firstChild.classList.remove("sel")}for(const li of listEl.querySelectorAll("li.on"))li.classList.remove("on")});
+
+const side=document.getElementById("side");
+document.getElementById("sheetbar").addEventListener("click",()=>side.classList.toggle("big"));
+render();
+
+// How to popup: opens from the button, and once automatically on a first visit
+const help=document.getElementById("help");
+const openHelp=()=>{if(help.showModal)help.showModal();else help.setAttribute("open","")};
+const closeHelp=()=>{if(help.close)help.close();else help.removeAttribute("open")};
+document.getElementById("helpbtn").addEventListener("click",openHelp);
+help.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===help)closeHelp()});
+try{if(!localStorage.getItem("gcl26-help")){localStorage.setItem("gcl26-help","1");openHelp()}}catch(e){}
+}
+</script>
+</body>
+</html>
