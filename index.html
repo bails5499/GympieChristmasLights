@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gympie Christmas Lights 2026</title>
+<meta name="theme-color" content="#0d1b2a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Xmas Lights">
 <meta name="description" content="Map of the 2026 Gympie Christmas lights displays — tap a light for directions or build a tour in Google Maps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,7 +45,7 @@ ul.list{list-style:none;margin:0;padding:4px 10px 120px;overflow-y:auto;flex:1}
 .leaflet-container a.go,.go{font:700 13px Figtree,system-ui,sans-serif;background:var(--gold);color:#1a1300;border-radius:8px;padding:8px 10px;text-decoration:none;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center}
 .grp{font:700 12px Figtree,system-ui,sans-serif;color:var(--gold);padding:12px 8px 4px;text-transform:none;letter-spacing:.02em;cursor:default}
 .grp:hover{background:none!important}
-.tour{position:absolute;left:12px;bottom:12px;z-index:900;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:none;gap:10px;align-items:center;box-shadow:0 8px 30px #0008;max-width:calc(100% - 24px)}
+.tour{position:absolute;left:12px;bottom:28px;z-index:900;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:none;gap:10px;align-items:center;box-shadow:0 8px 30px #0008;max-width:calc(100% - 24px)}
 .tour.show{display:flex;flex-wrap:wrap}
 .tour b{color:var(--gold)}
 .tour a{font:700 13px Figtree,system-ui,sans-serif;background:var(--pine);color:#032012;border-radius:8px;padding:9px 12px;text-decoration:none}
@@ -66,7 +73,7 @@ ul.list{list-style:none;margin:0;padding:4px 10px 120px;overflow-y:auto;flex:1}
 .sheetbar{display:none}
 @media(max-width:820px){
  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
- .side{border-left:0;border-top:1px solid var(--line);height:auto;max-height:46vh;max-height:46dvh;transition:max-height .25s}
+ .side{border-left:0;border-top:1px solid var(--line);height:auto;max-height:46vh;max-height:46dvh}
  .side.big{max-height:82vh;max-height:82dvh}
  .sheetbar{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;border:0;padding:0;cursor:pointer}
  header{padding:6px 14px 4px}h1{font-size:21px}.sub{display:none}
@@ -75,7 +82,6 @@ ul.list{list-style:none;margin:0;padding:4px 10px 120px;overflow-y:auto;flex:1}
  .jump{left:52px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
  .side{overflow-y:auto;max-height:40vh;max-height:40dvh}ul.list{overflow:visible;flex:none}
 }
-@media(prefers-reduced-motion:reduce){.side{transition:none}}
 header{position:relative}
 .helpbtn{float:right;margin:2px 0 6px 10px;font:700 13px Figtree,system-ui,sans-serif;background:var(--panel2);color:var(--gold);border:1px solid #3b6288;border-radius:999px;padding:7px 13px;min-height:34px;cursor:pointer}
 .helpbtn:hover{background:#1e3b57}
@@ -86,7 +92,9 @@ dialog.help::backdrop{background:#050c14cc}
 .help h2 span{color:var(--gold)}
 .help .x{font:600 22px/1 Figtree,sans-serif;background:none;border:0;color:var(--mute);cursor:pointer;width:38px;height:38px;border-radius:50%}
 .help .x:hover{background:var(--panel2);color:var(--ink)}
-.help .bd{padding:4px 20px 8px;overflow-y:auto;max-height:calc(100dvh - 150px)}
+dialog.help[open]{display:flex;flex-direction:column}
+dialog:not([open]){display:none}
+.help .bd{padding:4px 20px 8px;overflow-y:auto;flex:1 1 auto;min-height:0}
 .help ol{list-style:none;margin:0;padding:0;counter-reset:s}
 .help li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .help li:last-child{border-bottom:0}
@@ -140,10 +148,10 @@ dialog.help::backdrop{background:#050c14cc}
     <p>Press <b>Go</b> in the list or <b>Directions</b> in the popup. Google Maps opens with directions to that house.</p>
     <div class="demo fake"><span class="go">Go</span><span class="go">Directions</span></div></div></li>
    <li><div><h3>Build a tour</h3>
-    <p>Tap a light, then press <b>Add to tour</b>. Do this for each house you want to see, in the order you want to drive, up to 10 stops. Press <b>Remove from tour</b> to take a stop out.</p>
+    <p>Tap a light, then press <b>Add to tour</b>. Do this for each house you want to see, in any order, up to 10 stops. Press <b>Remove from tour</b> to take a stop out.</p>
     <div class="demo fake"><span class="pop"><span class="ghost" style="display:inline-block">Add to tour</span></span></div></div></li>
    <li><div><h3>Drive your tour</h3>
-    <p>A bar at the bottom of the map counts your stops. Press <b>Open tour in Google Maps</b> to get one route through every stop, starting from where you are. Press <b>Clear</b> to start again.</p>
+    <p>A bar at the bottom of the map counts your stops. Press <b>Open tour in Google Maps</b> to get one route through every stop. The stops are put in the shortest driving order from where you are (allow location when asked for the best route). Press <b>Clear</b> to start again.</p>
     <div class="demo fake"><div class="tour"><span><b>4</b> stops in tour</span><a>Open tour in Google Maps</a></div></div></div></li>
    <li><div><h3>Narrow it down</h3>
     <p>Search a street or suburb, or tap the chips to filter by category. <b>Walk Through</b> displays let you walk in. <b>Street View</b> displays are best seen from the car. The buttons at the top of the map jump to each area.</p>
@@ -238,7 +246,7 @@ const pop=d=>`<div class="pop"><h3>${esc(d.name)}</h3><div class="meta">${esc(d.
 <div class="tags">${d.cats.map(c=>`<span class="tag" style="border-color:${CAT[c]}">${esc(c)}</span>`).join("")}</div>
 <div class="row"><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Directions</a><button class="ghost" type="button" data-t="${d.id}">${tour.has(d.id)?"Remove from tour":"Add to tour"}</button></div></div>`;
 for(const d of D){const m=L.marker([d.lat,d.lon],{title:d.name,icon:L.divIcon({className:"",html:`<div class="bulb" style="--c:${col(d)}"></div>`,iconSize:[16,16],iconAnchor:[8,8],popupAnchor:[0,-8]})});
- m.bindPopup(()=>pop(d),{maxWidth:260});m.on("popupopen",()=>sel(d.id,false));m.addTo(map);mk[d.id]=m;}
+ m.bindPopup(()=>pop(d),{maxWidth:260,autoPanPaddingTopLeft:[10,60]});m.on("popupopen",()=>sel(d.id,false));m.addTo(map);mk[d.id]=m;}
 
 // filters
 const cats=Object.keys(CAT);let fc=new Set(),fv="",q="";
@@ -253,7 +261,7 @@ const ok=d=>(!fc.size||d.cats.some(c=>fc.has(c)))&&(!fv||d.view==fv)&&(!q||(d.na
 const listEl=document.getElementById("list");let cur=null;
 function render(){const vis=D.filter(ok);let html="",last="";
  for(const d of vis){if(d.area!=last){html+=`<li class="grp" aria-hidden="true">${esc(d.area)}</li>`;last=d.area}
-  html+=`<li data-id="${d.id}" class="${cur===d.id?"on":""}"><span class="dot" style="background:${col(d)};color:${col(d)}"></span><div><div class="addr">${esc(d.name)}</div><div class="meta">${esc(d.sub)} · ${esc(d.cats.join(", "))} · ${esc(d.view)}</div></div><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Go</a></li>`}
+  html+=`<li data-id="${d.id}" tabindex="0" class="${cur===d.id?"on":""}"><span class="dot" style="background:${col(d)};color:${col(d)}"></span><div><div class="addr">${esc(d.name)}</div><div class="meta">${esc(d.sub)} · ${esc(d.cats.join(", "))} · ${esc(d.view)}</div></div><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Go</a></li>`}
  listEl.innerHTML=html||`<li class="grp">No displays match those filters.</li>`;
  for(const d of D){const on=vis.includes(d);const m=mk[d.id];if(on&&!map.hasLayer(m))m.addTo(map);if(!on&&map.hasLayer(m))map.removeLayer(m)}
  document.getElementById("n").textContent=`${vis.length} of ${D.length} displays`;}
@@ -261,26 +269,45 @@ function sel(id,fly){cur=id;for(const li of listEl.querySelectorAll("li[data-id]
  for(const k in mk){const el=mk[k].getElement();if(el)el.firstChild.classList.toggle("sel",+k===id)}
  if(fly){const d=D[id];map.flyTo([d.lat,d.lon],Math.max(map.getZoom(),16),{duration:.7});setTimeout(()=>mk[id].openPopup(),750)}
  const li=listEl.querySelector(`li[data-id="${id}"]`);if(li&&!fly)li.scrollIntoView({block:"nearest"});}
-listEl.addEventListener("click",e=>{if(e.target.closest("a"))return;const li=e.target.closest("li[data-id]");if(li){sel(+li.dataset.id,true);side.classList.remove("big")}});
+listEl.addEventListener("click",e=>{if(e.target.closest("a"))return;const li=e.target.closest("li[data-id]");if(li){side.classList.remove("big");map.invalidateSize();sel(+li.dataset.id,true)}});
+listEl.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches("li[data-id]"))e.target.click()});
 
 // tour (Google Maps allows up to 9 waypoints + destination)
+// Shortest open path through all stops (Held-Karp, exact; 10 stops is ~100k steps).
+// start: [lat,lon] of the driver, or null to let the route begin at any stop.
+// shortcut: straight-line distance, not road distance; good enough across one town, use a routing API if stops get far apart.
+function bestOrder(p,start){const n=p.length,N=1<<n,k=Math.cos(p[0][0]*Math.PI/180);
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*k);
+ const dp=new Float64Array(N*n).fill(Infinity),par=new Int8Array(N*n).fill(-1);
+ for(let i=0;i<n;i++)dp[(1<<i)*n+i]=start?dist(start,p[i]):0;
+ for(let m=1;m<N;m++)for(let i=0;i<n;i++){const v=dp[m*n+i];if(v===Infinity)continue;
+  for(let j=0;j<n;j++){if(m>>j&1)continue;const mm=(m|1<<j)*n+j,w=v+dist(p[i],p[j]);if(w<dp[mm]){dp[mm]=w;par[mm]=i}}}
+ let m=N-1,i=0;for(let j=1;j<n;j++)if(dp[m*n+j]<dp[m*n+i])i=j;
+ const o=[];while(i>=0){o.push(i);const pi=par[m*n+i];m^=1<<i;i=pi}return o.reverse()}
+const tourUrl=start=>{const s=[...tour].map(i=>D[i]),o=bestOrder(s.map(d=>[d.lat,d.lon]),start).map(i=>s[i]),dest=o.pop();
+ return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(dest.full)+(o.length?"&waypoints="+encodeURIComponent(o.map(d=>d.full).join("|")):"")};
 const tourEl=document.getElementById("tour");
+// On open, ask for location so the order starts from the driver; if refused or slow, the order starts at whichever stop is shortest.
+tourEl.addEventListener("click",e=>{const a=e.target.closest("a");if(!a||!navigator.geolocation)return;e.preventDefault();
+ const go=start=>{const url=tourUrl(start),w=window.open(url,"_blank");if(w)w.opener=null;else location.href=url};
+ navigator.geolocation.getCurrentPosition(p=>go([p.coords.latitude,p.coords.longitude]),()=>go(null),{timeout:6000,maximumAge:300000})});
 function drawTour(){if(!tour.size){tourEl.classList.remove("show");return}
- const s=[...tour].map(i=>D[i]);const dest=s[s.length-1],way=s.slice(0,-1).map(d=>d.full).join("|");
- const url="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(dest.full)+(way?"&waypoints="+encodeURIComponent(way):"");
- tourEl.innerHTML=`<span><b>${s.length}</b> stop${s.length>1?"s":""} in tour${s.length>=10?" (max 10)":""}</span><a href="${url}" target="_blank" rel="noopener">Open tour in Google Maps</a><button type="button" id="clr">Clear</button>`;
+ const s=[...tour];
+ tourEl.innerHTML=`<span><b>${s.length}</b> stop${s.length>1?"s":""} in tour${s.length>=10?" (max 10)":""}</span><a href="${tourUrl(null)}" target="_blank" rel="noopener">Open tour in Google Maps</a><button type="button" id="clr">Clear</button>`;
  tourEl.classList.add("show");document.getElementById("clr").onclick=()=>{tour.clear();drawTour();map.closePopup()};}
 map.on("popupopen",e=>{const b=e.popup.getElement().querySelector("[data-t]");if(!b)return;b.onclick=()=>{const id=+b.dataset.t;
  if(tour.has(id))tour.delete(id);else if(tour.size<10)tour.add(id);b.textContent=tour.has(id)?"Remove from tour":(tour.size>=10?"Tour full (10)":"Add to tour");drawTour()}});
 map.on("popupclose",()=>{cur=null;for(const k in mk){const el=mk[k].getElement();if(el)el.firstChild.classList.remove("sel")}for(const li of listEl.querySelectorAll("li.on"))li.classList.remove("on")});
 
 const side=document.getElementById("side");
-document.getElementById("sheetbar").addEventListener("click",()=>side.classList.toggle("big"));
+// Leaflet only watches window resizes, so tell it when the sheet changes the map height
+document.getElementById("sheetbar").addEventListener("click",()=>{side.classList.toggle("big");map.invalidateSize()});
 render();
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 
 // How to popup: opens from the button, and once automatically on a first visit
 const help=document.getElementById("help");
-const openHelp=()=>{if(help.showModal)help.showModal();else help.setAttribute("open","")};
+const openHelp=()=>{if(help.showModal)help.showModal();else{help.setAttribute("open","");help.style.cssText="position:fixed;top:12px;left:0;right:0;margin:0 auto;z-index:2000"}};
 const closeHelp=()=>{if(help.close)help.close();else help.removeAttribute("open")};
 document.getElementById("helpbtn").addEventListener("click",openHelp);
 help.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===help)closeHelp()});
