@@ -71,6 +71,16 @@ ul.list{list-style:none;margin:0;padding:4px 10px 120px;overflow-y:auto;flex:1}
 .leaflet-control-attribution a{color:var(--ice)!important}
 .note{font-size:12px;color:var(--mute);padding:0 18px 10px}
 .sheetbar{display:none}
+.leaflet-bar a.locbtn{display:flex;align-items:center;justify-content:center;width:34px;height:34px;line-height:1;color:var(--ink)}
+.locbtn svg{width:18px;height:18px}
+.locbtn.on{color:#4aa3ff}
+.locbtn.wait svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.me{width:18px;height:18px;border-radius:50%;background:#4aa3ff;border:3px solid #fff;animation:ping 2s ease-out infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 #4aa3ffaa}100%{box-shadow:0 0 0 16px #4aa3ff00}}
+.msg{position:absolute;top:58px;left:56px;right:12px;max-width:420px;z-index:950;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;box-shadow:0 8px 30px #0008;display:none}
+.msg.show{display:block}
+@media(prefers-reduced-motion:reduce){.me,.locbtn.wait svg{animation:none}}
 @media(max-width:820px){
  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
  .side{border-left:0;border-top:1px solid var(--line);height:auto;max-height:46vh;max-height:46dvh}
@@ -119,6 +129,7 @@ dialog:not([open]){display:none}
   <div id="map" aria-label="Map of Christmas light displays"></div>
   <div class="jump" id="jump"></div>
   <div class="tour" id="tour"></div>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
  </div>
  <aside class="side" id="side">
   <button class="sheetbar" id="sheetbar" aria-label="Expand list"></button>
@@ -298,6 +309,46 @@ function drawTour(){if(!tour.size){tourEl.classList.remove("show");return}
 map.on("popupopen",e=>{const b=e.popup.getElement().querySelector("[data-t]");if(!b)return;b.onclick=()=>{const id=+b.dataset.t;
  if(tour.has(id))tour.delete(id);else if(tour.size<10)tour.add(id);b.textContent=tour.has(id)?"Remove from tour":(tour.size>=10?"Tour full (10)":"Add to tour");drawTour()}});
 map.on("popupclose",()=>{cur=null;for(const k in mk){const el=mk[k].getElement();if(el)el.firstChild.classList.remove("sel")}for(const li of listEl.querySelectorAll("li.on"))li.classList.remove("on")});
+
+// my location
+const msgEl=document.getElementById("msg");let msgT;
+const say=(t,ms=6000)=>{msgEl.textContent=t;msgEl.classList.add("show");clearTimeout(msgT);if(ms)msgT=setTimeout(()=>msgEl.classList.remove("show"),ms)};
+let watch=null,meM=null,meC=null,meAcc=0,first=true,locBtn;
+const km=m=>m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(m<10000?1:0)+" km";
+const nearest=ll=>{const p=L.latLng(ll);let b=null;for(const d of D){const dd=p.distanceTo([d.lat,d.lon]);if(!b||dd<b.d)b={x:d,d:dd}}return b};
+const LocCtl=L.Control.extend({options:{position:"topleft"},onAdd(){const w=L.DomUtil.create("div","leaflet-bar leaflet-control");const a=L.DomUtil.create("a","locbtn",w);
+ a.href="#";a.title="Show my location";a.setAttribute("role","button");a.setAttribute("aria-label","Show my location");a.setAttribute("aria-pressed","false");
+ a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';
+ L.DomEvent.disableClickPropagation(w);L.DomEvent.on(a,"click",e=>{L.DomEvent.preventDefault(e);toggleLoc()});locBtn=a;return w}});
+new LocCtl().addTo(map);
+function stopLoc(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;if(meM){map.removeLayer(meM);map.removeLayer(meC);meM=meC=null}
+ locBtn.classList.remove("on","wait");locBtn.setAttribute("aria-pressed","false")}
+function toggleLoc(){
+ if(watch!==null){if(meM&&map.getCenter().distanceTo(meM.getLatLng())>60){map.flyTo(meM.getLatLng(),Math.max(map.getZoom(),15),{duration:.7});return}stopLoc();say("Location turned off.",2500);return}
+ if(!("geolocation" in navigator)){say("This browser can't share your location.");return}
+ if(!window.isSecureContext){say("Location only works when the site loads over https://.");return}
+ first=true;locBtn.classList.add("wait");say("Finding you…",0);
+ try{watch=navigator.geolocation.watchPosition(gotPos,posErr,{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}catch(e){posErr({code:1})}}
+function mePop(){const n=nearest(meM.getLatLng());
+ return `<div class="pop"><h3>You are here</h3><div class="meta">Accurate to about ${Math.round(meAcc)} m</div>${n?`<div class="meta">Nearest display: ${esc(n.x.name)}, ${km(n.d)}</div><div class="row"><button class="ghost" type="button" data-near="${n.x.id}">Show nearest</button></div>`:""}</div>`}
+function gotPos(p){const ll=[p.coords.latitude,p.coords.longitude];meAcc=p.coords.accuracy||0;
+ if(!meM){meC=L.circle(ll,{radius:meAcc,color:"#4aa3ff",weight:1,opacity:.5,fillColor:"#4aa3ff",fillOpacity:.12,interactive:false}).addTo(map);
+  meM=L.marker(ll,{title:"You are here",zIndexOffset:1000,icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9],popupAnchor:[0,-9]})}).addTo(map);meM.bindPopup(mePop,{maxWidth:260})}
+ else{meM.setLatLng(ll);meC.setLatLng(ll).setRadius(meAcc)}
+ locBtn.classList.remove("wait");locBtn.classList.add("on");locBtn.setAttribute("aria-pressed","true");
+ if(first){first=false;const n=nearest(ll);
+  if(n&&n.d>20000){map.flyToBounds(L.latLngBounds([ll,[n.x.lat,n.x.lon]]),{padding:[40,40],duration:.8})}else map.flyTo(ll,Math.max(map.getZoom(),15),{duration:.8});
+  say(n?`You're ${km(n.d)} from the nearest display (${n.x.name}). Tap the target button again to turn location off.`:"Found you.",8000)}}
+let auto=false;
+function posErr(e){if(e.code===3&&meM)return;stopLoc();
+ if(auto&&e.code===1){auto=false;msgEl.classList.remove("show");return}auto=false;
+ const framed=(()=>{try{return window.self!==window.top}catch(x){return true}})();
+ const m={1:framed?"Location can't be used while the map is shown inside Claude. Open the hosted copy of the site to see where you are.":"Location is off for this site. Allow it in your browser or phone settings, then tap the target button again.",2:"Couldn't get a fix on your position. Check location services are on and try again.",3:"Finding you took too long. Tap the target button to try again."};
+ say(m[e.code]||m[2],10000)}
+map.on("popupopen",e=>{const b=e.popup.getElement().querySelector("[data-near]");if(b)b.onclick=()=>sel(+b.dataset.near,true)});
+// ask for location as soon as the site opens (skipped inside Claude's viewer, where location is blocked)
+(()=>{let framed;try{framed=window.self!==window.top}catch(x){framed=true}
+ if(!framed&&"geolocation" in navigator&&window.isSecureContext){auto=true;toggleLoc()}})();
 
 const side=document.getElementById("side");
 // Leaflet only watches window resizes, so tell it when the sheet changes the map height
