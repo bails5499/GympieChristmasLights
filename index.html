@@ -43,6 +43,9 @@ ul.list{list-style:none;margin:0;padding:4px 10px 120px;overflow-y:auto;flex:1}
 .addr{font-weight:600}
 .meta{font-size:12.5px;color:var(--mute)}
 .leaflet-container a.go,.go{font:700 13px Figtree,system-ui,sans-serif;background:var(--gold);color:#1a1300;border-radius:8px;padding:8px 10px;text-decoration:none;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center}
+.acts{display:flex;gap:6px;align-items:center}
+.add{font:700 13px Figtree,system-ui,sans-serif;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;min-height:36px;white-space:nowrap;cursor:pointer}
+.add[aria-pressed=true]{border-color:var(--pine);color:var(--pine)}
 .grp{font:700 12px Figtree,system-ui,sans-serif;color:var(--gold);padding:12px 8px 4px;text-transform:none;letter-spacing:.02em;cursor:default}
 .grp:hover{background:none!important}
 .tour{position:absolute;left:12px;bottom:28px;z-index:900;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:none;gap:10px;align-items:center;box-shadow:0 8px 30px #0008;max-width:calc(100% - 24px)}
@@ -159,10 +162,10 @@ dialog:not([open]){display:none}
     <p>Press <b>Go</b> in the list or <b>Directions</b> in the popup. Google Maps opens with directions to that house.</p>
     <div class="demo fake"><span class="go">Go</span><span class="go">Directions</span></div></div></li>
    <li><div><h3>Build a tour</h3>
-    <p>Tap a light, then press <b>Add to tour</b>. Do this for each house you want to see, in any order, up to 10 stops. Press <b>Remove from tour</b> to take a stop out.</p>
+    <p>Tap a light and press <b>Add to tour</b>, or press <b>+ Tour</b> next to a house in the list. Add as many houses as you like, in any order. Press it again to take a stop out.</p>
     <div class="demo fake"><span class="pop"><span class="ghost" style="display:inline-block">Add to tour</span></span></div></div></li>
    <li><div><h3>Drive your tour</h3>
-    <p>A bar at the bottom of the map counts your stops. Press <b>Open tour in Google Maps</b> to get one route through every stop. The stops are put in the shortest driving order from where you are (allow location when asked for the best route). Press <b>Clear</b> to start again.</p>
+    <p>A bar at the bottom of the map counts your stops. Press <b>Open tour in Google Maps</b> to get one route through every stop. The stops are put in the shortest driving order from where you are (allow location when asked for the best route). Google Maps takes 10 stops at a time, so a bigger tour is split into parts: open each part in turn. Press <b>Share</b> to send the tour to family in other cars, and <b>Clear</b> to start again.</p>
     <div class="demo fake"><div class="tour"><span><b>4</b> stops in tour</span><a>Open tour in Google Maps</a></div></div></div></li>
    <li><div><h3>Narrow it down</h3>
     <p>Search a street or suburb, or tap the chips to filter by category. <b>Walk Through</b> displays let you walk in. <b>Street View</b> displays are best seen from the car. The buttons at the top of the map jump to each area.</p>
@@ -272,22 +275,37 @@ const ok=d=>(!fc.size||d.cats.some(c=>fc.has(c)))&&(!fv||d.view==fv)&&(!q||(d.na
 const listEl=document.getElementById("list");let cur=null;
 function render(){const vis=D.filter(ok);let html="",last="";
  for(const d of vis){if(d.area!=last){html+=`<li class="grp" aria-hidden="true">${esc(d.area)}</li>`;last=d.area}
-  html+=`<li data-id="${d.id}" tabindex="0" class="${cur===d.id?"on":""}"><span class="dot" style="background:${col(d)};color:${col(d)}"></span><div><div class="addr">${esc(d.name)}</div><div class="meta">${esc(d.sub)} · ${esc(d.cats.join(", "))} · ${esc(d.view)}</div></div><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Go</a></li>`}
- listEl.innerHTML=html||`<li class="grp">No displays match those filters.</li>`;
+  html+=`<li data-id="${d.id}" tabindex="0" class="${cur===d.id?"on":""}"><span class="dot" style="background:${col(d)};color:${col(d)}"></span><div><div class="addr">${esc(d.name)}</div><div class="meta">${esc(d.sub)} · ${esc(d.cats.join(", "))} · ${esc(d.view)}</div></div><div class="acts"><button class="add" type="button" data-t="${d.id}"></button><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Go</a></div></li>`}
+ listEl.innerHTML=html||`<li class="grp">No displays match those filters.</li>`;listEl.querySelectorAll("[data-t]").forEach(tLabel);
  for(const d of D){const on=vis.includes(d);const m=mk[d.id];if(on&&!map.hasLayer(m))m.addTo(map);if(!on&&map.hasLayer(m))map.removeLayer(m)}
  document.getElementById("n").textContent=`${vis.length} of ${D.length} displays`;}
 function sel(id,fly){cur=id;for(const li of listEl.querySelectorAll("li[data-id]"))li.classList.toggle("on",+li.dataset.id===id);
  for(const k in mk){const el=mk[k].getElement();if(el)el.firstChild.classList.toggle("sel",+k===id)}
  if(fly){const d=D[id];map.flyTo([d.lat,d.lon],Math.max(map.getZoom(),16),{duration:.7});setTimeout(()=>mk[id].openPopup(),750)}
  const li=listEl.querySelector(`li[data-id="${id}"]`);if(li&&!fly)li.scrollIntoView({block:"nearest"});}
-listEl.addEventListener("click",e=>{if(e.target.closest("a"))return;const li=e.target.closest("li[data-id]");if(li){side.classList.remove("big");map.invalidateSize();sel(+li.dataset.id,true)}});
+listEl.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.target.closest("[data-t]");if(t){toggleTour(+t.dataset.t);return}const li=e.target.closest("li[data-id]");if(li){side.classList.remove("big");map.invalidateSize();sel(+li.dataset.id,true)}});
 listEl.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches("li[data-id]"))e.target.click()});
 
-// tour (Google Maps allows up to 9 waypoints + destination)
-// Shortest open path through all stops (Held-Karp, exact; 10 stops is ~100k steps).
-// start: [lat,lon] of the driver, or null to let the route begin at any stop.
+// tour: no limit on stops. A Google Maps link takes at most 9 waypoints + destination,
+// so long tours open as parts of 10 stops, each part starting at the previous part's last stop.
+const LEG=10;
+// Shortest open path through all stops. start: [lat,lon] of the driver, or null to let the route begin at any stop.
 // shortcut: straight-line distance, not road distance; good enough across one town, use a routing API if stops get far apart.
-function bestOrder(p,start){const n=p.length,N=1<<n,k=Math.cos(p[0][0]*Math.PI/180);
+// Exact (Held-Karp) up to 11 stops; its memory doubles per stop, so bigger tours use nearest-neighbour + 2-opt.
+const bestOrder=(p,start)=>p.length<=11?exactOrder(p,start):quickOrder(p,start);
+function quickOrder(p,start){const n=p.length,k=Math.cos(p[0][0]*Math.PI/180);
+ const d=(a,b)=>a&&b?Math.hypot(a[0]-b[0],(a[1]-b[1])*k):0; // a missing end (no start, or past the last stop) costs nothing
+ const len=o=>{let s=d(start,p[o[0]]);for(let i=1;i<n;i++)s+=d(p[o[i-1]],p[o[i]]);return s};
+ const nn=f=>{const o=[f],left=new Set(p.keys());left.delete(f);let c=f;
+  while(left.size){let b=-1;for(const j of left)if(b<0||d(p[c],p[j])<d(p[c],p[b]))b=j;o.push(b);left.delete(b);c=b}return o};
+ let o=null;
+ if(start){let f=0;for(let j=1;j<n;j++)if(d(start,p[j])<d(start,p[f]))f=j;o=nn(f)}
+ else for(let f=0;f<n;f++){const c=nn(f);if(!o||len(c)<len(o))o=c}
+ for(let imp=true;imp;){imp=false;
+  for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const a=i?p[o[i-1]]:start,b=j<n-1?p[o[j+1]]:null;
+   if(d(a,p[o[j]])+d(p[o[i]],b)<d(a,p[o[i]])+d(p[o[j]],b)-1e-12){for(let x=i,y=j;x<y;x++,y--)[o[x],o[y]]=[o[y],o[x]];imp=true}}}
+ return o}
+function exactOrder(p,start){const n=p.length,N=1<<n,k=Math.cos(p[0][0]*Math.PI/180);
  const dist=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*k);
  const dp=new Float64Array(N*n).fill(Infinity),par=new Int8Array(N*n).fill(-1);
  for(let i=0;i<n;i++)dp[(1<<i)*n+i]=start?dist(start,p[i]):0;
@@ -295,19 +313,34 @@ function bestOrder(p,start){const n=p.length,N=1<<n,k=Math.cos(p[0][0]*Math.PI/1
   for(let j=0;j<n;j++){if(m>>j&1)continue;const mm=(m|1<<j)*n+j,w=v+dist(p[i],p[j]);if(w<dp[mm]){dp[mm]=w;par[mm]=i}}}
  let m=N-1,i=0;for(let j=1;j<n;j++)if(dp[m*n+j]<dp[m*n+i])i=j;
  const o=[];while(i>=0){o.push(i);const pi=par[m*n+i];m^=1<<i;i=pi}return o.reverse()}
-const tourUrl=start=>{const s=[...tour].map(i=>D[i]),o=bestOrder(s.map(d=>[d.lat,d.lon]),start).map(i=>s[i]),dest=o.pop();
- return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(dest.full)+(o.length?"&waypoints="+encodeURIComponent(o.map(d=>d.full).join("|")):"")};
+const ordered=start=>{const s=[...tour].map(i=>D[i]);return bestOrder(s.map(d=>[d.lat,d.lon]),start).map(i=>s[i])};
+// Google Maps link for part k of the ordered stops o
+const legUrl=(o,k)=>{const from=k?o[k*LEG-1]:null,s=o.slice(k*LEG,k*LEG+LEG),dest=s.pop();
+ return "https://www.google.com/maps/dir/?api=1&travelmode=driving"+(from?"&origin="+encodeURIComponent(from.full):"")+"&destination="+encodeURIComponent(dest.full)+(s.length?"&waypoints="+encodeURIComponent(s.map(d=>d.full).join("|")):"")};
+// Order is fixed once a part is opened, so part 2 doesn't reshuffle when opened from the end of part 1. Reset when the stops change.
+let tourOrder=null;
 const tourEl=document.getElementById("tour");
-// On open, ask for location so the order starts from the driver; if refused or slow, the order starts at whichever stop is shortest.
-tourEl.addEventListener("click",e=>{const a=e.target.closest("a");if(!a||!navigator.geolocation)return;e.preventDefault();
- const go=start=>{const url=tourUrl(start),w=window.open(url,"_blank");if(w)w.opener=null;else location.href=url};
+// On first open, ask for location so the order starts from the driver; if refused or slow, the order starts at whichever stop is shortest.
+tourEl.addEventListener("click",e=>{const a=e.target.closest("a[data-leg]");if(!a||tourOrder||!navigator.geolocation)return;e.preventDefault();
+ const go=start=>{tourOrder=ordered(start);drawTour();const url=legUrl(tourOrder,+a.dataset.leg),w=window.open(url,"_blank");if(w)w.opener=null;else location.href=url};
  navigator.geolocation.getCurrentPosition(p=>go([p.coords.latitude,p.coords.longitude]),()=>go(null),{timeout:6000,maximumAge:300000})});
 function drawTour(){if(!tour.size){tourEl.classList.remove("show");return}
- const s=[...tour];
- tourEl.innerHTML=`<span><b>${s.length}</b> stop${s.length>1?"s":""} in tour${s.length>=10?" (max 10)":""}</span><a href="${tourUrl(null)}" target="_blank" rel="noopener">Open tour in Google Maps</a><button type="button" id="clr">Clear</button>`;
- tourEl.classList.add("show");document.getElementById("clr").onclick=()=>{tour.clear();drawTour();map.closePopup()};}
-map.on("popupopen",e=>{const b=e.popup.getElement().querySelector("[data-t]");if(!b)return;b.onclick=()=>{const id=+b.dataset.t;
- if(tour.has(id))tour.delete(id);else if(tour.size<10)tour.add(id);b.textContent=tour.has(id)?"Remove from tour":(tour.size>=10?"Tour full (10)":"Add to tour");drawTour()}});
+ const o=tourOrder||ordered(null),n=Math.ceil(o.length/LEG);let links="";
+ for(let k=0;k<n;k++)links+=`<a data-leg="${k}" href="${legUrl(o,k)}" target="_blank" rel="noopener">${n>1?`Part ${k+1}: stops ${k*LEG+1}–${Math.min(o.length,k*LEG+LEG)}`:"Open tour in Google Maps"}</a>`;
+ tourEl.innerHTML=`<span><b>${o.length}</b> stop${o.length>1?"s":""} in tour${n>1?" · Google Maps takes 10 at a time, open each part in turn":""}</span>${links}<button type="button" id="shr">Share</button><button type="button" id="clr">Clear</button>`;
+ tourEl.classList.add("show");
+ document.getElementById("clr").onclick=()=>{tour.clear();tourOrder=null;syncT();drawTour();map.closePopup()};
+ document.getElementById("shr").onclick=shareTour;}
+// tour buttons: "Add to tour" in popups, "+ Tour" (class add) in the list
+const tLabel=b=>{const on=tour.has(+b.dataset.t);b.setAttribute("aria-pressed",on);b.textContent=b.classList.contains("add")?(on?"✓ Tour":"+ Tour"):(on?"Remove from tour":"Add to tour")};
+const syncT=()=>document.querySelectorAll("[data-t]").forEach(tLabel);
+function toggleTour(id){tour.has(id)?tour.delete(id):tour.add(id);tourOrder=null;syncT();drawTour()}
+map.on("popupopen",e=>{const b=e.popup.getElement().querySelector("[data-t]");if(b){tLabel(b);b.onclick=()=>toggleTour(+b.dataset.t)}});
+// share link: #tour=3.15.22 (ids are RAW row numbers, so old links point at the wrong houses if RAW rows are reordered)
+async function shareTour(){const url=location.href.split("#")[0]+"#tour="+(tourOrder||[...tour].map(i=>D[i])).map(d=>d.id).join(".");
+ try{if(navigator.share){await navigator.share({title:"Gympie Christmas lights tour",text:`Our ${tour.size}-stop Christmas lights tour`,url});return}
+  await navigator.clipboard.writeText(url);say("Tour link copied. Paste it into a message to share it.")}
+ catch(e){if(e.name!="AbortError")prompt("Copy this link to share the tour:",url)}}
 map.on("popupclose",()=>{cur=null;for(const k in mk){const el=mk[k].getElement();if(el)el.firstChild.classList.remove("sel")}for(const li of listEl.querySelectorAll("li.on"))li.classList.remove("on")});
 
 // my location
@@ -354,6 +387,10 @@ const side=document.getElementById("side");
 // Leaflet only watches window resizes, so tell it when the sheet changes the map height
 document.getElementById("sheetbar").addEventListener("click",()=>{side.classList.toggle("big");map.invalidateSize()});
 render();
+// opened from a shared tour link: load its stops, then drop the hash so later changes aren't undone by a reload
+{const m=location.hash.match(/^#tour=(\d+(?:\.\d+)*)$/);
+ if(m){for(const i of m[1].split("."))if(D[+i])tour.add(+i);history.replaceState(null,"",location.pathname+location.search);
+  if(tour.size){syncT();drawTour();say(`Someone shared a ${tour.size}-stop tour with you. Open it in Google Maps from the bar at the bottom of the map.`,10000)}}}
 if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 
 // How to popup: opens from the button, and once automatically on a first visit
