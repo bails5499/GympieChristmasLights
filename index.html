@@ -52,7 +52,8 @@ ul.list{list-style:none;margin:0;padding:4px 10px 120px;overflow-y:auto;flex:1}
 .tour.show{display:flex;flex-wrap:wrap}
 .tour b{color:var(--gold)}
 .tour a{font:700 13px Figtree,system-ui,sans-serif;background:var(--pine);color:#032012;border-radius:8px;padding:9px 12px;text-decoration:none}
-.tour button{font:600 13px Figtree,system-ui,sans-serif;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:8px 10px;cursor:pointer}
+.tour button{font:600 13px Figtree,system-ui,sans-serif;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:8px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tour button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .jump{position:absolute;top:12px;left:56px;right:8px;z-index:900;display:flex;gap:6px;flex-wrap:wrap}.jump button{flex:none}
 .jump button{font:600 12.5px Figtree,system-ui,sans-serif;background:#12263ae6;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer;min-height:34px}
 .mapwrap{position:relative;height:100%}
@@ -327,7 +328,7 @@ tourEl.addEventListener("click",e=>{const a=e.target.closest("a[data-leg]");if(!
 function drawTour(){if(!tour.size){tourEl.classList.remove("show");return}
  const o=tourOrder||ordered(null),n=Math.ceil(o.length/LEG);let links="";
  for(let k=0;k<n;k++)links+=`<a data-leg="${k}" href="${legUrl(o,k)}" target="_blank" rel="noopener">${n>1?`Part ${k+1}: stops ${k*LEG+1}–${Math.min(o.length,k*LEG+LEG)}`:"Open tour in Google Maps"}</a>`;
- tourEl.innerHTML=`<span><b>${o.length}</b> stop${o.length>1?"s":""} in tour${n>1?" · Google Maps takes 10 at a time, open each part in turn":""}</span>${links}<button type="button" id="shr">Share</button><button type="button" id="clr">Clear</button>`;
+ tourEl.innerHTML=`<span><b>${o.length}</b> stop${o.length>1?"s":""} in tour${n>1?" · Google Maps takes 10 at a time, open each part in turn":""}</span>${links}<button type="button" id="shr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l7 7-7 7V14c-6 0-9 2-11 6 1-6 4-10 11-11z"/></svg>Share</button><button type="button" id="clr">Clear</button>`;
  tourEl.classList.add("show");
  document.getElementById("clr").onclick=()=>{tour.clear();tourOrder=null;syncT();drawTour();map.closePopup()};
  document.getElementById("shr").onclick=shareTour;}
