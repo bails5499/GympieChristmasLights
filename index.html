@@ -12,6 +12,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Xmas Lights">
 <meta name="description" content="Map of the 2026 Gympie Christmas lights displays — tap a light for directions or build a tour in Google Maps.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gympie Christmas Lights 2026">
+<meta property="og:title" content="Gympie Christmas Lights 2026 — map of every display">
+<meta property="og:description" content="Every display from the 2026 flyer on one map. Tap a light for directions, or build a tour and open it in Google Maps.">
+<meta property="og:url" content="https://gympiechristmaslights2026.netlify.app/">
+<meta property="og:image" content="https://gympiechristmaslights2026.netlify.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dark map of Gympie with glowing dots for each Christmas lights display">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
@@ -46,6 +56,11 @@ ul.list{list-style:none;margin:0;padding:4px 10px 120px;overflow-y:auto;flex:1}
 .acts{display:flex;gap:6px;align-items:center}
 .add{font:700 13px Figtree,system-ui,sans-serif;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;min-height:36px;white-space:nowrap;cursor:pointer}
 .add[aria-pressed=true]{border-color:var(--pine);color:var(--pine)}
+.list li.seen>.dot,.list li.seen .addr{opacity:.5}
+.seenmark{color:var(--pine);font-weight:700}
+.bulb.seen{opacity:.4}
+.pop .ghost[aria-pressed=true]{border-color:var(--pine);color:var(--pine)}
+.count .near{color:var(--ice)}.count .near[aria-pressed=true]{color:var(--pine)}
 .grp{font:700 12px Figtree,system-ui,sans-serif;color:var(--gold);padding:12px 8px 4px;text-transform:none;letter-spacing:.02em;cursor:default}
 .grp:hover{background:none!important}
 .tour{position:absolute;left:12px;bottom:28px;z-index:900;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:none;gap:10px;align-items:center;box-shadow:0 8px 30px #0008;max-width:calc(100% - 24px)}
@@ -146,7 +161,7 @@ dialog:not([open]){display:none}
    <input type="search" id="q" placeholder="Search a street or suburb" aria-label="Search displays">
    <div class="chips" id="cats"></div>
    <div class="chips" id="views"></div>
-   <div class="count"><span id="n"></span><button id="reset" type="button">Clear filters</button></div>
+   <div class="count"><span id="n"></span><span><button id="near" class="near" type="button" aria-pressed="false">Nearest first</button> · <button id="reset" type="button">Clear filters</button></span></div>
   </div>
   <ul class="list" id="list"></ul>
   <p class="note">Pins sit on the street; directions go to the exact address. List from the 2026 Gympie Christmas Lights Displays flyer.</p>
@@ -169,7 +184,7 @@ dialog:not([open]){display:none}
     <p>A bar at the bottom of the map counts your stops. Press <b>Open tour in Google Maps</b> to get one route through every stop. The stops are put in the shortest driving order from where you are (allow location when asked for the best route). Google Maps takes 10 stops at a time, so a bigger tour is split into parts: open each part in turn. Press <b>Share</b> to send the tour to family in other cars, and <b>Clear</b> to start again.</p>
     <div class="demo fake"><div class="tour"><span><b>4</b> stops in tour</span><a>Open tour in Google Maps</a></div></div></div></li>
    <li><div><h3>Narrow it down</h3>
-    <p>Search a street or suburb, or tap the chips to filter by category. <b>Walk Through</b> displays let you walk in. <b>Street View</b> displays are best seen from the car. The buttons at the top of the map jump to each area.</p>
+    <p>Search a street or suburb, or tap the chips to filter by category. <b>Walk Through</b> displays let you walk in. <b>Street View</b> displays are best seen from the car. The buttons at the top of the map jump to each area. <b>Nearest first</b> sorts the list by distance from you, and <b>Mark as seen</b> in a popup ticks off the houses you've already visited.</p>
     <div class="legend">
      <span><i class="dot" style="background:var(--gold)"></i>Best Dressed</span>
      <span><i class="dot" style="background:var(--pine)"></i>First Timer</span>
@@ -257,10 +272,12 @@ map.fitBounds(AREAS.All,{padding:[20,20]});
 
 const col=d=>CAT[d.cats[1]&&d.cats.includes("Best Dressed")?"Best Dressed":d.cats[0]];
 const mk={};const tour=new Set();
+// displays ticked as seen, kept on this phone (ids are RAW row numbers, like tour links)
+let seenIds;try{seenIds=new Set(JSON.parse(localStorage.getItem("gcl26-seen")||"[]"))}catch(e){seenIds=new Set()}
 const pop=d=>`<div class="pop"><h3>${esc(d.name)}</h3><div class="meta">${esc(d.sub)} · ${esc(d.view)}</div>
 <div class="tags">${d.cats.map(c=>`<span class="tag" style="border-color:${CAT[c]}">${esc(c)}</span>`).join("")}</div>
-<div class="row"><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Directions</a><button class="ghost" type="button" data-t="${d.id}">${tour.has(d.id)?"Remove from tour":"Add to tour"}</button></div></div>`;
-for(const d of D){const m=L.marker([d.lat,d.lon],{title:d.name,icon:L.divIcon({className:"",html:`<div class="bulb" style="--c:${col(d)}"></div>`,iconSize:[16,16],iconAnchor:[8,8],popupAnchor:[0,-8]})});
+<div class="row"><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Directions</a><button class="ghost" type="button" data-t="${d.id}">${tour.has(d.id)?"Remove from tour":"Add to tour"}</button><button class="ghost" type="button" data-s="${d.id}" aria-pressed="${seenIds.has(d.id)}">${seenIds.has(d.id)?"✓ Seen":"Mark as seen"}</button></div></div>`;
+for(const d of D){const m=L.marker([d.lat,d.lon],{title:d.name,icon:L.divIcon({className:"",html:`<div class="bulb${seenIds.has(d.id)?" seen":""}" style="--c:${col(d)}"></div>`,iconSize:[16,16],iconAnchor:[8,8],popupAnchor:[0,-8]})});
  m.bindPopup(()=>pop(d),{maxWidth:260,autoPanPaddingTopLeft:[10,60]});m.on("popupopen",()=>sel(d.id,false));m.addTo(map);mk[d.id]=m;}
 
 // filters
@@ -274,12 +291,22 @@ document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim(
 document.getElementById("reset").addEventListener("click",()=>{fc.clear();fv="";q="";document.getElementById("q").value="";for(const x of [...catsEl.children,...viewsEl.children])x.setAttribute("aria-pressed","false");render()});
 const ok=d=>(!fc.size||d.cats.some(c=>fc.has(c)))&&(!fv||d.view==fv)&&(!q||(d.name+" "+d.sub+" "+d.area).toLowerCase().includes(q));
 const listEl=document.getElementById("list");let cur=null;
-function render(){const vis=D.filter(ok);let html="",last="";
- for(const d of vis){if(d.area!=last){html+=`<li class="grp" aria-hidden="true">${esc(d.area)}</li>`;last=d.area}
-  html+=`<li data-id="${d.id}" tabindex="0" class="${cur===d.id?"on":""}"><span class="dot" style="background:${col(d)};color:${col(d)}"></span><div><div class="addr">${esc(d.name)}</div><div class="meta">${esc(d.sub)} · ${esc(d.cats.join(", "))} · ${esc(d.view)}</div></div><div class="acts"><button class="add" type="button" data-t="${d.id}"></button><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Go</a></div></li>`}
+// "Nearest first": sorts the list by straight-line distance from the location dot; sortedAt is where the last sort was done from
+let nearOn=false,sortedAt=null;
+function render(){let vis=D.filter(ok);let html="",last="";
+ const here=nearOn&&meM?meM.getLatLng():null,dist={};sortedAt=here;
+ if(here){for(const d of vis)dist[d.id]=here.distanceTo([d.lat,d.lon]);vis=[...vis].sort((a,b)=>dist[a.id]-dist[b.id])}
+ for(const d of vis){if(!here&&d.area!=last){html+=`<li class="grp" aria-hidden="true">${esc(d.area)}</li>`;last=d.area}
+  html+=`<li data-id="${d.id}" tabindex="0" class="${cur===d.id?"on":""}${seenIds.has(d.id)?" seen":""}"><span class="dot" style="background:${col(d)};color:${col(d)}"></span><div><div class="addr">${esc(d.name)}</div><div class="meta">${here?km(dist[d.id])+" · ":""}${esc(d.sub)} · ${esc(d.cats.join(", "))} · ${esc(d.view)}${seenIds.has(d.id)?' · <span class="seenmark">✓ Seen</span>':""}</div></div><div class="acts"><button class="add" type="button" data-t="${d.id}"></button><a class="go" href="${dir(d.full)}" target="_blank" rel="noopener">Go</a></div></li>`}
  listEl.innerHTML=html||`<li class="grp">No displays match those filters.</li>`;listEl.querySelectorAll("[data-t]").forEach(tLabel);
  for(const d of D){const on=vis.includes(d);const m=mk[d.id];if(on&&!map.hasLayer(m))m.addTo(map);if(!on&&map.hasLayer(m))map.removeLayer(m)}
- document.getElementById("n").textContent=`${vis.length} of ${D.length} displays`;}
+ document.getElementById("n").textContent=`${vis.length} of ${D.length} displays${seenIds.size?` · ${seenIds.size} seen`:""}`;}
+const nearBtn=document.getElementById("near");
+nearBtn.addEventListener("click",()=>{nearOn=!nearOn;nearBtn.setAttribute("aria-pressed",nearOn);if(nearOn&&watch===null)toggleLoc();render()});
+function toggleSeen(id,b){seenIds.has(id)?seenIds.delete(id):seenIds.add(id);const on=seenIds.has(id);
+ try{localStorage.setItem("gcl26-seen",JSON.stringify([...seenIds]))}catch(e){}
+ b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Seen":"Mark as seen";
+ const el=mk[id].getElement();if(el)el.firstChild.classList.toggle("seen",on);render()}
 function sel(id,fly){cur=id;for(const li of listEl.querySelectorAll("li[data-id]"))li.classList.toggle("on",+li.dataset.id===id);
  for(const k in mk){const el=mk[k].getElement();if(el)el.firstChild.classList.toggle("sel",+k===id)}
  if(fly){const d=D[id];map.flyTo([d.lat,d.lon],Math.max(map.getZoom(),16),{duration:.7});setTimeout(()=>mk[id].openPopup(),750)}
@@ -336,7 +363,8 @@ function drawTour(){if(!tour.size){tourEl.classList.remove("show");return}
 const tLabel=b=>{const on=tour.has(+b.dataset.t);b.setAttribute("aria-pressed",on);b.textContent=b.classList.contains("add")?(on?"✓ Tour":"+ Tour"):(on?"Remove from tour":"Add to tour")};
 const syncT=()=>document.querySelectorAll("[data-t]").forEach(tLabel);
 function toggleTour(id){tour.has(id)?tour.delete(id):tour.add(id);tourOrder=null;syncT();drawTour()}
-map.on("popupopen",e=>{const b=e.popup.getElement().querySelector("[data-t]");if(b){tLabel(b);b.onclick=()=>toggleTour(+b.dataset.t)}});
+map.on("popupopen",e=>{const b=e.popup.getElement().querySelector("[data-t]");if(b){tLabel(b);b.onclick=()=>toggleTour(+b.dataset.t)}
+ const s=e.popup.getElement().querySelector("[data-s]");if(s)s.onclick=()=>toggleSeen(+s.dataset.s,s)});
 // share link: #tour=3.15.22 (ids are RAW row numbers, so old links point at the wrong houses if RAW rows are reordered)
 async function shareTour(){const url=location.href.split("#")[0]+"#tour="+(tourOrder||[...tour].map(i=>D[i])).map(d=>d.id).join(".");
  try{if(navigator.share){await navigator.share({title:"Gympie Christmas lights tour",text:`Our ${tour.size}-stop Christmas lights tour`,url});return}
@@ -356,7 +384,8 @@ const LocCtl=L.Control.extend({options:{position:"topleft"},onAdd(){const w=L.Do
  L.DomEvent.disableClickPropagation(w);L.DomEvent.on(a,"click",e=>{L.DomEvent.preventDefault(e);toggleLoc()});locBtn=a;return w}});
 new LocCtl().addTo(map);
 function stopLoc(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;if(meM){map.removeLayer(meM);map.removeLayer(meC);meM=meC=null}
- locBtn.classList.remove("on","wait");locBtn.setAttribute("aria-pressed","false")}
+ locBtn.classList.remove("on","wait");locBtn.setAttribute("aria-pressed","false");
+ if(nearOn){nearOn=false;nearBtn.setAttribute("aria-pressed","false");render()}}
 function toggleLoc(){
  if(watch!==null){if(meM&&map.getCenter().distanceTo(meM.getLatLng())>60){map.flyTo(meM.getLatLng(),Math.max(map.getZoom(),15),{duration:.7});return}stopLoc();say("Location turned off.",2500);return}
  if(!("geolocation" in navigator)){say("This browser can't share your location.");return}
@@ -370,6 +399,7 @@ function gotPos(p){const ll=[p.coords.latitude,p.coords.longitude];meAcc=p.coord
   meM=L.marker(ll,{title:"You are here",zIndexOffset:1000,icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9],popupAnchor:[0,-9]})}).addTo(map);meM.bindPopup(mePop,{maxWidth:260})}
  else{meM.setLatLng(ll);meC.setLatLng(ll).setRadius(meAcc)}
  locBtn.classList.remove("wait");locBtn.classList.add("on");locBtn.setAttribute("aria-pressed","true");
+ if(nearOn&&(!sortedAt||sortedAt.distanceTo(ll)>200))render(); // re-sort only after moving 200 m, so the list doesn't jump while reading it
  if(first){first=false;const n=nearest(ll);
   if(n&&n.d>20000){map.flyToBounds(L.latLngBounds([ll,[n.x.lat,n.x.lon]]),{padding:[40,40],duration:.8})}else map.flyTo(ll,Math.max(map.getZoom(),15),{duration:.8});
   say(n?`You're ${km(n.d)} from the nearest display (${n.x.name}). Tap the target button again to turn location off.`:"Found you.",8000)}}
@@ -403,5 +433,7 @@ help.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target=
 try{if(!localStorage.getItem("gcl26-help")){localStorage.setItem("gcl26-help","1");openHelp()}}catch(e){}
 }
 </script>
+<!-- GoatCounter visit counter: no cookies, skips localhost. Stats at https://gympielights.goatcounter.com -->
+<script data-goatcounter="https://gympielights.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
